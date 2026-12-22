@@ -1,0 +1,4 @@
+06_rail_stones v1 (18 Dec 2026). Script v1 approved by Aniket. Voice: SCRATCH Kokoro hm_omega (41.5 s) until the AIAwaaz
+Bunty take (AIA-58TP-ZDZK-V752) is generated and approved. Engine v3.2: Devanagari captions (CapDeva), story CAP_Y/CAP_K,
+story FOG(f). Preview: code\out\06_rail_stones_lite_preview_scratch_3.mp4 (540x960, lite). Gates PASS (hard 0, 2 soft).
+Not yet: real voice + re-time, Poly Haven textures/props, SFX, music bed, thumbnail, final 1080x1920.

@@ -1,0 +1,2 @@
+v1 (17 Dec 2026): first build. Voice take B (46.4 s), provisional word times (spread inside exact line times).
+Engine v3.1: Video.tsx story hooks LAMPS / WORLD(f) / SHAFTS.

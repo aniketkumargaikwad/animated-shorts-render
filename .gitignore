@@ -1,0 +1,12 @@
+node_modules/
+out/
+renders/
+assets/
+code/assets/
+*.tgz
+.env*
+.impeccable/
+__pycache__/
+code/voice/**/original.audio
+code/voice/**/*.wav
+code/voice/**/*.mp3
