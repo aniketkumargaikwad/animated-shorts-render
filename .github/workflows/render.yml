@@ -8,7 +8,9 @@ on:
       chunks: {description: "parallel machines (1-20)", default: "10"}
       ss: {description: "supersampling: 2 = render at double size, then reduce (sharp)", default: "2", type: choice, options: ["1", "2"]}
       frames: {description: "optional first-last, e.g. 0-299", default: ""}
-permissions: {contents: read}
+      redo: {description: "re-render only these ranges, e.g. 136-136,1050-1068, and patch them into run 'from'", default: ""}
+      from: {description: "run id whose finished chunks are reused with redo", default: ""}
+permissions: {contents: read, actions: read}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -17,12 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        env: {V: "${{ inputs.video }}", N: "${{ inputs.chunks }}", F: "${{ inputs.frames }}"}
+        env: {V: "${{ inputs.video }}", N: "${{ inputs.chunks }}", F: "${{ inputs.frames }}", D: "${{ inputs.redo }}"}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, math, os, re
           v = os.environ['V']; assert re.fullmatch(r'[\w-]+', v)
           total = int(re.search(r'OLD_TOTAL = (\d+)', open(f'code/src/videos/{v}/timeline.ts', encoding='utf-8').read()).group(1))
+          if os.environ['D']:
+              L = [tuple(map(int, x.split('-'))) for x in os.environ['D'].split(',')]; assert len(L) <= 20 and all(0 <= x <= y < total for x, y in L)
+              print('m=' + json.dumps([{'i': f'r{x:05d}', 'r': f'{x}-{y}'} for x, y in L])); raise SystemExit
           f = os.environ['F']; a, b = (map(int, f.split('-')) if re.fullmatch(r'\d+-\d+', f) else (0, total - 1)); b = min(b, total - 1)
           n = max(1, min(20, int(os.environ['N']))); s = math.ceil((b - a + 1) / n)
           print('m=' + json.dumps([{'i': f'{k:02d}', 'r': f'{x}-{min(b, x + s - 1)}'} for k, x in enumerate(range(a, b + 1, s))]))
@@ -46,13 +51,19 @@ jobs:
   join:
     needs: [plan, render]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env: {V: "${{ inputs.video }}", COMP: "${{ inputs.comp }}", F: "${{ inputs.frames }}"}
+    timeout-minutes: 60
+    env: {V: "${{ inputs.video }}", COMP: "${{ inputs.comp }}", F: "${{ inputs.frames }}", D: "${{ inputs.redo }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: "chunk-*", path: ch, merge-multiple: true}
+      - if: inputs.redo != ''
+        uses: actions/download-artifact@v4
+        with: {pattern: "chunk-*", path: old, merge-multiple: true, run-id: "${{ inputs.from }}", github-token: "${{ github.token }}"}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - if: inputs.redo != ''
+        name: patch the redone frames into the earlier chunks (same frame numbers)
+        run: python3 code/tools/patch_chunks.py old ch "code/src/videos/$V/timeline.ts"
       - run: |
           for f in $(ls ch/c*.mp4 | sort); do echo "file '$PWD/$f'"; done > list.txt; cat list.txt
           SS=0; case "$F" in *-*) SS=$(python3 -c "print(int('$F'.split('-')[0])/30)");; esac

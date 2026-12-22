@@ -7,7 +7,8 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s"'\u201c\u201d\u2018\u20
 const next = (n: string) => { const L = Object.entries(SHOT_REAL).sort((a, b) => a[1] - b[1]), i = L.findIndex((q) => q[0] === n); return i + 1 < L.length ? L[i + 1][1] : END_REAL; };
 export const TW = (shot: string, word: string, n = 1) => { const a = SHOT_REAL[shot], b = next(shot); let k = 0; for (const w of WORDS_REAL) if (w[1] >= a - 0.01 && w[1] < b - 0.01 && norm(w[0]) === norm(word) && ++k === n) return w[1]; return a; };
 export const R = SHOT_REAL, END = END_REAL, endOf = next;
-export const shotOf = (t: number) => { let best = 'hook', bt = -1; for (const [k, v] of Object.entries(SHOT_REAL)) if (v <= t + 1e-6 && v > bt) { bt = v; best = k; } return best; };
+/** same rounding as the stage clock (cut = nearest frame), so set, light and people always switch on the same frame */
+export const shotOf = (t: number) => { let best = 'hook', bt = -1; for (const [k, v] of Object.entries(SHOT_REAL)) if (Math.round(v * 30) <= t * 30 + 1e-3 && v > bt) { bt = v; best = k; } return best; };
 export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const sm = (u: number) => { u = cl(u); return u * u * (3 - 2 * u); };
 // ---- story moments ----

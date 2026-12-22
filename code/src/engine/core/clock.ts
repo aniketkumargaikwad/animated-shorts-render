@@ -17,7 +17,8 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, '');
 
 // ---------- staging clock (old frames) ----------
 export const SH = Object.entries(SHOT_START).sort((a, b) => a[1] - b[1]);
-export const shotAt = (f: number) => { let i = 0; while (i + 1 < SH.length && SH[i + 1][1] <= f) i++; const a = SH[i][1], b = i + 1 < SH.length ? SH[i + 1][1] : OLD_TOTAL; return {name: SH[i][0], lf: f - a, len: b - a, t: (f - a) / (b - a)}; };
+export const shotAt = (f: number) => { if (Math.abs(f - Math.round(f)) < 1e-6) f = Math.round(f);   // 509 / 30 * 30 = 508.99999: keep whole frames whole, or the camera cuts one frame late
+  let i = 0; while (i + 1 < SH.length && SH[i + 1][1] <= f) i++; const a = SH[i][1], b = i + 1 < SH.length ? SH[i + 1][1] : OLD_TOTAL; return {name: SH[i][0], lf: f - a, len: b - a, t: (f - a) / (b - a)}; };
 export const S = (n: string) => SHOT_START[n];
 /** local frame (in shot `shot`) at which `word` starts */
 export const W = (shot: string, word: string) => { const a = SHOT_REAL[shot]; const w = WORDS_REAL.find((q) => q[1] >= a - 0.01 && norm(q[0]) === norm(word)); if (!w) throw new Error('word ' + word); return Math.round((w[1] - a) * 30); };

@@ -178,3 +178,6 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
 - Word times: tools/words_hi.py (phrase by phrase), then tools/snap_words.py (sentence and comma starts locked to real pauses).
 - New order: ... pores -> end (paint cracks open, day) -> line (next day, queue, Seth last). Blackout is now at night with the lights on first. Music 17 dB under the voice.
 - v2 (old Voice A script) rendered cleanly on GitHub, run 50997059858; superseded.
+- v3 run 51018690482: 19 of 20 parts OK, part 14 crashed at frame 1051. Cause: world.ts `shotOf` and the stage clock rounded cuts differently, so at 9 cuts the set/light stayed on the old shot for one frame; also `509/30*30 < 509` made the camera cut late. Fixed in world.ts and engine/core/clock.ts; new check `src/engine/check/check_cuts.ts` (run it with the gates).
+- Workflow redo mode: `-f redo=<a-b,...> -f from=<run id>` re-renders only those ranges and patches them into the finished parts (tools/patch_chunks.py).
+- PC renders: ONE browser at a time. Two at once lost hats/bodies (2 GB GPU memory).
