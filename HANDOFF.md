@@ -182,3 +182,5 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
 - Workflow redo mode: `-f redo=<a-b,...> -f from=<run id>` re-renders only those ranges and patches them into the finished parts (tools/patch_chunks.py).
 - PC renders: ONE browser at a time. Two at once lost hats/bodies (2 GB GPU memory).
 - Run 51051217639: all redone frames fine, but its joined video had frozen stretches (patched parts had another timebase). DO NOT use that mp4. Joining is now `tools/join_chunks.py` (frame by frame) and `tools/check_freeze.py` runs on every final. `join.yml` = join only: `gh workflow run join.yml -f from=51018690482 -f redo_run=51051217639`.
+- **07 v3 final: `renders\07_leaking_pot\07_leaking_pot_v3_FULL_HD.mp4`** (join run 51073923881; 1080x1920, 49.97 s, -14 LUFS, no black patches, no freezes; all shots and the 9 cuts looked at). Waiting for Aniket's verdict. Cover and upload text not started.
+- Known flaw in v3: marigolds float above the wicker basket (seen in the `line` shot, ~44-47 s; same prop in other lane shots). Fix together with his notes in one redo.
