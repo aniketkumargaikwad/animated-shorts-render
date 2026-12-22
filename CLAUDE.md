@@ -25,7 +25,8 @@ Owner/final judge: Aniket. Windows PC.
 - Every version (v1, v2, ...) is kept in `archive/<story>/vN/`. Never overwrite a version the user approved.
 
 ## Render
-- Renders run on the user's PC only: `code\render.ps1` (Windows). Not in the cloud.
+- Renders run on GitHub Actions (Aniket, 22 Dec 2026): private repo `animated-shorts-render`, workflow `render.yml`
+  (`gh workflow run render.yml -f video=<id> -f comp=Preview|Video`). PC fallback: `code/tools/render_local.sh`.
 - Windows paths and PowerShell. Python: `%USERPROFILE%\.faceless-shorts\venv\Scripts\python.exe`.
   Kokoro model: `%USERPROFILE%\.faceless-shorts\kokoro`.
 - Final mp4 and covers go to `renders/<story>/`.
@@ -34,10 +35,19 @@ Owner/final judge: Aniket. Windows PC.
 - Ask before ANY download (Poly Haven textures/props, Kenney SFX, music files):
   show filename, source, size, and the total; wait for a yes.
 
+## Look (Aniket's bar, 22 Dec 2026)
+- Characters: 2D cut-outs with heavy ink, shaded heads, textured clothes and role props, one own design per role
+  (`code/src/engine/chars_pro/cast.ts`; story exports `PRO_CAST = true`). References: `Downloads\characters.docx`.
+- World: realistic photo surfaces (`engine/look/phstd.tsx`), dressed ground, sky, weather, foreground clutter.
+- Light: sun, moon, cast shadows and practical lights (bulbs, lanterns, fire, sparks).
+- Subtitles: one big lime keyword, the frame's other words small and white stacked around it (07 `set.tsx`, `captions.ts`).
+
 ## Voice and sound
+- AIAwaaz v2 Studio: Hindi = Bunty `AIA-58TP-ZDZK-V752`, English = Brian `AIA-64WK-HKJE-3DC3`. Lively tags only
+  ([excited], [amused], [chuckles]...). Never slow or calm tags ([calm], [serious] and similar). Ask before each paid take.
 - Every line gets a delivery in script.json (pace, parts, pitch, pauses).
 - Send the user an A/B mp3 and wait for the verdict before timing.
 - Real SFX on the exact words and a soft music bed, each download OK'd first.
 
 ## Current work
-- Read HANDOFF.md first: full context, status and next steps for 05_moon_harbour (v1 built, not yet rendered; voice A/B verdict pending).
+- Read HANDOFF.md first (latest status at the bottom). Current short: 07_leaking_pot.

@@ -157,3 +157,12 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
   timeline.py and words.py accept Hindi (ASCII rule unchanged; Moon timeline regenerates byte-identical); voice.py "lang".
 - Built v1 (story folder code\src\videos\06_rail_stones: world.ts, rail.tsx, stage.ts, takes.ts, look.ts, set.tsx, solids.ts).
   Gates PASS (hard 0, 5 soft). Cast: man = Ramu, shopper2 = contractor, youngman = helper, kid.
+
+## 07_leaking_pot "टपकता मटका" (22 Dec 2026): status
+- Aniket rejected the 06 look (flat characters, thin world). 07 is a new topic on engine v4: detailed cast, photo-real bazaar, story lights.
+- Script approved. AIAwaaz Bunty v2, takes A and B made (1,230 characters). A/B: code\voice\07_leaking_pot\Matka_voice_AB.mp3. Verdict PENDING; built on take A.
+- tools/tighten.py caps pauses and speeds takes 1.08x (originals kept): A 37.7 s, B 39.4 s. tools/words_hi.py = Hindi word times, offline Whisper small.
+- Sound: tools/mix_story.py + sfx.json -> public/07_leaking_pot/mix.wav (-14 LUFS). Set AUDIO there. Rerun after any voice change.
+- Poly Haven CC0: 12 textures + 18 props in code/public/polyhaven (approved, 52.5 MB).
+- GitHub: private repo aniketkumargaikwad/animated-shorts-render. First run BLOCKED: failed payment / spending limit on the account. Do not make it public without asking.
+- Next: voice verdict, fix GitHub billing, notes on v1, final 1080x1920, cover.
