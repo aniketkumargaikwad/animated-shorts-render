@@ -12,7 +12,7 @@ export const PRO_LOOKS: Record<ProWho, any> = {
   bholu:   {skin: '#fff', hair: '#8d8782', hairStyle: 'part', hat: 'cap', hatCol: '#d2662a', outfit: 'vest', main: '#e9dcc0', second: '#e9dcc0', accent: '#b8402a', pants: '#efe6d2', shoe: '#5a3a22'},
   seth:    {skin: '#fff', hair: '#1e1512', hairStyle: 'slick', hat: 'cap', hatCol: '#5e1624', outfit: 'overalls', main: '#f3e7c8', second: '#7a1c30', accent: '#e0b040', pants: '#f3ead6', wide: 1.3, shoe: '#3a1a16'},
   dadi:    {skin: '#fff', hair: '#dedbe4', hairStyle: 'bun', hat: 'cloche', hatCol: '#2f7a5c', outfit: 'dress', main: '#2f7a5c', second: '#e8b83c', accent: '#e8b83c', glasses: true, scale: 0.92, shoe: '#5a2a1e'},
-  munna:   {skin: '#fff', hair: '#1c1412', hairStyle: 'kid', outfit: 'kid', main: '#8fc0e4', second: '#27406e', accent: '#b52a2e', scale: 0.7, headK: 1.12, shoe: '#17151a'},
+  munna:   {skin: '#fff', hair: '#1c1412', hairStyle: 'part', outfit: 'kid', main: '#8fc0e4', second: '#27406e', accent: '#b52a2e', scale: 0.7, headK: 1.12, shoe: '#17151a'},
   grahak:  {skin: '#fff', hair: '#1e1512', hairStyle: 'part', hat: 'cap', hatCol: '#c23a34', outfit: 'vest', main: '#3f6fae', second: '#f1e8d4', accent: '#c23a34', pants: '#4a4238', wide: 1.06, shoe: '#2a1d1a'},
   didi:    {skin: '#fff', hair: '#1c1210', hairStyle: 'wave', outfit: 'dress', main: '#b8246a', second: '#f2b53a', accent: '#f2b53a', scale: 0.95, shoe: '#7a2030'},
   lineman: {skin: '#fff', hair: '#1e1512', hairStyle: 'slick', hat: 'cap', hatCol: '#f0b41e', outfit: 'vest', main: '#e8641e', second: '#2f4a78', accent: '#e6eef0', pants: '#2f4a78', wide: 1.04, shoe: '#2b2118'},

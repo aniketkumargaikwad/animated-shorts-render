@@ -8,8 +8,17 @@ from faster_whisper import WhisperModel
 wav, scr, out = sys.argv[1:4]
 toks = [t for t in Path(scr).read_text(encoding='utf-8').split() if not re.fullmatch(r'\[\w+\]', t)]
 m = WhisperModel('small', device='cpu', compute_type='int8', local_files_only=True)
-seg, info = m.transcribe(wav, language='hi', word_timestamps=True, beam_size=5, condition_on_previous_text=False, no_speech_threshold=0.95)
-H = [(w.word.strip(), w.start, w.end) for s in seg for w in s.words if w.word.strip()]
+# phrase by phrase between the pauses: a long pass can silently skip a stretch
+import subprocess, numpy as np
+from types import SimpleNamespace as NS
+raw = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', wav, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
+log = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', 'silencedetect=noise=-38dB:d=0.24', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stderr
+cut = [0.0] + [(float(a) + float(b)) / 2 for a, b in zip(re.findall(r'silence_start: (-?[\d.]+)', log), re.findall(r'silence_end: ([\d.]+)', log))] + [len(raw) / 16000]; cut = [c for k, c in enumerate(cut) if k == 0 or c - cut[k - 1] > 0.05]
+info = NS(duration=len(raw) / 16000); H = []
+for a, b in zip(cut, cut[1:]):
+    if b - a < 0.25: continue
+    seg, _ = m.transcribe(raw[int(a * 16000):int(b * 16000)], language='hi', word_timestamps=True, beam_size=3, temperature=0.0, condition_on_previous_text=False, no_speech_threshold=0.99)
+    H += [(w.word.strip(), a + w.start, min(b, a + w.end)) for q in seg for w in q.words if w.word.strip()]
 # global alignment on spelling similarity (Whisper spells Hindi loosely)
 A, B = [norm(t) for t in toks], [norm(h[0]) for h in H]; n, k = len(A), len(B)
 sim = lambda a, b: SequenceMatcher(None, a, b).ratio()

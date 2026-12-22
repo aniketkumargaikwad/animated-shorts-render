@@ -1,9 +1,9 @@
 // 07 leaking pot - look: realistic photo world, flat inked cast. Hot white-gold day, orange dusk, blue moonlight with fire and lanterns.
 import type {Tod} from '../../engine/look/look';
 import type {V3} from '../../engine/core/clock';
-import {R, T_DARK, rigAt, SUN as S} from './world';
+import {rigAt, SUN as S} from './world';
 export const PRO_CAST = true, FACE_CAST = 0;
-export const TOD: [number, Tod][] = [[0, 'day'], [R.power, 'golden'], [T_DARK, 'day']];
+export const TOD: [number, Tod][] = [[0, 'day']];
 export const INTERIOR = {shots: [] as string[], centre: [0, 0] as [number, number], pool: [0, 0, 0] as V3, lamp: [0, 3, 0] as V3, lampPt: [0, 2, 0] as V3, cool: [0, 1, 0] as V3, warm: [0, 2, 0] as V3};
 const nightK = (f: number) => { const k = rigAt(f / 30); return k === 'night' || k === 'room' ? 1 : 0; };
 export const MOOD = (f: number) => 0.55 * nightK(f);

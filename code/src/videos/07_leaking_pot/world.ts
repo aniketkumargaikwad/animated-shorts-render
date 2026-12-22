@@ -11,10 +11,10 @@ export const shotOf = (t: number) => { let best = 'hook', bt = -1; for (const [k
 export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const sm = (u: number) => { u = cl(u); return u * u * (3 - 2 * u); };
 // ---- story moments ----
-export const T_SPARK = TW('power', 'बिजली') - 0.05, T_DARK = TW('power', 'गुल'), T_CHIP = TW('end', 'टपकना') - 0.1;
+export const T_SPARK = TW('power', 'बिजली') - 0.05, T_DARK = TW('power', 'चली'), T_CHIP = TW('end', 'पेंट') + 0.1;
 /** 0 day, 1 dusk (heat), 2 night */
 export type Phase = 'day' | 'dusk' | 'night';
-export const phase = (t: number): Phase => { const s = shotOf(t); if (['hook', 'bholu', 'seth', 'nodrop', 'qyou', 'sold', 'pores'].includes(s)) return 'day'; return s === 'power' ? 'dusk' : 'night'; };
+export const phase = (t: number): Phase => { const s = shotOf(t); if (['hook', 'bholu', 'seth', 'nodrop', 'qyou', 'sold', 'pores', 'end', 'line'].includes(s)) return 'day'; return 'night'; };
 /** mains power on the street (bulbs, fan) */
 export const mains = (t: number) => { if (t < T_SPARK) return 1; if (t >= T_DARK) return 0; const u = (t - T_SPARK) * 23; return Math.sin(u * 2.7) + Math.sin(u * 4.3) > 0.1 ? 0.9 : 0.12; };
 // ---- places ----

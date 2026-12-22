@@ -172,3 +172,9 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
 - Captions: lime keyword fixed at 70 % from the top (67-73 % band), KEY 150 / SMALL 62 px at 1080.
 - 4K stills locally: SCALE=2 CONC=1 tools/shots.sh <id> <dir> <a> <b> <step> Video. tools/check_black.py scans every frame.
 - v1 archived in archive\07_leaking_pot\v1. Voices for choosing: renders\07_leaking_pot\voice\Voice_A.mp3 and Voice_B.mp3 (built on A until he picks).
+
+### 07 v3 (22 Dec 2026): clearer script, natural pauses
+- Aniket chose voice B's style but found v1/v2 hard to follow: pauses had been cut to 0.1 s and lines were clipped. New approved script (data\07_leaking_pot\script.txt), new Bunty take voice\07_leaking_pot\C (663 characters), 50 s, pauses untouched. NEVER run tools/tighten.py on a take again.
+- Word times: tools/words_hi.py (phrase by phrase), then tools/snap_words.py (sentence and comma starts locked to real pauses).
+- New order: ... pores -> end (paint cracks open, day) -> line (next day, queue, Seth last). Blackout is now at night with the lights on first. Music 17 dB under the voice.
+- v2 (old Voice A script) rendered cleanly on GitHub, run 50997059858; superseded.

@@ -35,7 +35,7 @@ def put(b, x, t, g, pan=0.):
 C = json.loads((P / f'src/videos/{ST}/sfx.json').read_text(encoding='utf-8'))
 for shot, word, off, s, g, why in C: x = load(s); put(fx, x, T(shot, word) + off, .3 * VR / arms(x) * g, float(rng.uniform(-.25, .25)))
 # ambience: day bazaar air + fire crackle; night crickets
-am = np.zeros((N, 2)); t = np.arange(N) / SR; dk = T('power', 'गुल') if 'power' in SHOT else 1e9; air = lp(rng.standard_normal(N), 500); air /= np.abs(air).max(); day = np.clip((dk - t) * 8, 0, 1)
+am = np.zeros((N, 2)); t = np.arange(N) / SR; NG = json.loads((P / f'src/videos/{ST}/mix.json').read_text(encoding='utf-8')); dk = T(*NG['night']); bk = SHOT[NG['morning']]; air = lp(rng.standard_normal(N), 500); air /= np.abs(air).max(); day = np.maximum(np.clip((dk - t) * 8, 0, 1), np.clip((t - bk) * 8, 0, 1))
 am += (air * .012 * (day + .5))[:, None]; cr = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > 0) * (np.sin(2 * np.pi * 1.15 * t) > .1) * .009 * (1 - day); am[:, 0] += cr * .6; am[:, 1] += np.roll(cr, 9000)
 for q in np.arange(0, N / SR, .23): put(am, crack(), q + rng.uniform(0, .2), .012 * rng.random(), -.5)
 # music: 104 bpm, tanpura drone, plucked motif in D (bilawal), tabla-like drums; thins out for the blackout, returns bright
@@ -56,7 +56,7 @@ for n in range(int(N / SR / (B / 2)) + 1):
     elif i % 4 == 0: put(mu, pl(MOT[i] - 12, .9), q, .12, -.2)
     if i % 8 == 0: put(mu, pl(ch[(n // 8) % 4] - 12, 1.4), q, .3)
 dr = sum(np.sin(2 * np.pi * mid(m) * t + p) for m, p in ((38, 0), (45, 1), (50, 2))) * (.6 + .4 * np.sin(2 * np.pi * .4 * t)); mu += (lp(dr, 700) * .035)[:, None]
-mu = np.stack([lp(mu[:, c], 6500) for c in (0, 1)], 1); en = signal.sosfiltfilt(signal.butter(1, 3 / (SR / 2), output='sos'), np.abs(v)); duck = 1 / (1 + 2.6 * np.clip(en / (en.max() + 1e-9), 0, 1)); mu *= (VR * 10 ** (-13 / 20) / np.sqrt(np.mean(mu ** 2))) * duck[:, None]
+mu = np.stack([lp(mu[:, c], 6500) for c in (0, 1)], 1); en = signal.sosfiltfilt(signal.butter(1, 3 / (SR / 2), output='sos'), np.abs(v)); duck = 1 / (1 + 2.6 * np.clip(en / (en.max() + 1e-9), 0, 1)); mu *= (VR * 10 ** (-17 / 20) / np.sqrt(np.mean(mu ** 2))) * duck[:, None]
 fade = np.clip((N / SR - t) / .35, 0, 1); y = v[:, None] + fx + (am + mu) * fade[:, None]; pk = np.abs(y).max(); y = y / max(1, pk / .97)
 wavfile.write(P / f'public/{ST}/_pre.wav', SR, (y * 32767).astype(np.int16))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(P / f'public/{ST}/_pre.wav'), '-af', 'loudnorm=I=-14:TP=-1.2:LRA=9', '-ar', str(SR), str(P / f'public/{ST}/mix.wav')], check=True); (P / f'public/{ST}/_pre.wav').unlink()
