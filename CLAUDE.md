@@ -25,7 +25,7 @@ Owner/final judge: Aniket. Windows PC.
 - Every version (v1, v2, ...) is kept in `archive/<story>/vN/`. Never overwrite a version the user approved.
 
 ## Render
-- Renders run on GitHub Actions (Aniket, 22 Dec 2026): private repo `animated-shorts-render`, workflow `render.yml`
+- Renders run on GitHub Actions (Aniket, 22 Dec 2026): PUBLIC repo `animated-shorts-render` (never push secrets or private files), workflow `render.yml`
   (`gh workflow run render.yml -f video=<id> -f comp=Preview|Video`). PC fallback: `code/tools/render_local.sh`.
 - Windows paths and PowerShell. Python: `%USERPROFILE%\.faceless-shorts\venv\Scripts\python.exe`.
   Kokoro model: `%USERPROFILE%\.faceless-shorts\kokoro`.

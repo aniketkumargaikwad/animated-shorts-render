@@ -59,3 +59,5 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,color_space:format=duration -of default=nw=1 "${V}_${COMP}.mp4"
       - uses: actions/upload-artifact@v4
         with: {name: "final-${{ inputs.video }}-${{ inputs.comp }}", path: "*.mp4", retention-days: 14}
+      - name: check every frame for black patches
+        run: pip install -q numpy && python code/tools/check_black.py "${V}_${COMP}.mp4"

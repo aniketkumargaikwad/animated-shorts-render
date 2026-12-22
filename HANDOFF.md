@@ -164,5 +164,5 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
 - tools/tighten.py caps pauses and speeds takes 1.08x (originals kept): A 37.7 s, B 39.4 s. tools/words_hi.py = Hindi word times, offline Whisper small.
 - Sound: tools/mix_story.py + sfx.json -> public/07_leaking_pot/mix.wav (-14 LUFS). Set AUDIO there. Rerun after any voice change.
 - Poly Haven CC0: 12 textures + 18 props in code/public/polyhaven (approved, 52.5 MB).
-- GitHub: private repo aniketkumargaikwad/animated-shorts-render. First run BLOCKED: failed payment / spending limit on the account. Do not make it public without asking.
+- GitHub: repo aniketkumargaikwad/animated-shorts-render, PUBLIC since 22 Dec 2026 (Aniket's decision; private runs were blocked by account billing). Everything pushed is visible to anyone: never commit keys, originals or private notes.
 - Next: voice verdict, fix GitHub billing, notes on v1, final 1080x1920, cover.
