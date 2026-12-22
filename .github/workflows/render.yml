@@ -6,6 +6,7 @@ on:
       video: {description: "story folder", default: "07_leaking_pot"}
       comp: {description: "Preview = 540x960, Video = 1080x1920", default: "Preview", type: choice, options: [Preview, Video]}
       chunks: {description: "parallel machines (1-20)", default: "10"}
+      ss: {description: "supersampling: 2 = render at double size, then reduce (sharp)", default: "2", type: choice, options: ["1", "2"]}
       frames: {description: "optional first-last, e.g. 0-299", default: ""}
 permissions: {contents: read}
 jobs:
@@ -29,17 +30,17 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy: {fail-fast: false, matrix: {c: "${{ fromJSON(needs.plan.outputs.m) }}"}}
     defaults: {run: {working-directory: code}}
-    env: {VIDEO: "${{ inputs.video }}", COMP: "${{ inputs.comp }}", R: "${{ matrix.c.r }}", I: "${{ matrix.c.i }}", REMOTION_LOOK: full, REMOTION_GL: swangle}
+    env: {VIDEO: "${{ inputs.video }}", COMP: "${{ inputs.comp }}", SS: "${{ inputs.ss }}", R: "${{ matrix.c.r }}", I: "${{ matrix.c.i }}", REMOTION_LOOK: full, REMOTION_GL: swangle}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: code/package-lock.json}
       - run: npm ci --no-audit --no-fund
       - run: npx remotion browser ensure
-      - run: npx remotion render src/index.ts "$COMP" "out/c$I.mp4" --frames="$R" --muted --codec h264 --crf 12 --concurrency=$(nproc) --timeout=240000
+      - run: npx remotion render src/index.ts "$COMP" "out/c$I.mp4" --frames="$R" --muted --codec h264 --crf 12 --scale="$SS" --concurrency=$([ "$SS" = 2 ] && echo 2 || nproc) --timeout=400000
       - uses: actions/upload-artifact@v4
         with: {name: "chunk-${{ matrix.c.i }}", path: "code/out/c*.mp4", retention-days: 3}
   join:
@@ -55,7 +56,7 @@ jobs:
       - run: |
           for f in $(ls ch/c*.mp4 | sort); do echo "file '$PWD/$f'"; done > list.txt; cat list.txt
           SS=0; case "$F" in *-*) SS=$(python3 -c "print(int('$F'.split('-')[0])/30)");; esac
-          ffmpeg -v error -y -f concat -safe 0 -i list.txt -ss "$SS" -i "code/public/$V/mix.wav" -map 0:v -map 1:a -c:v libx264 -profile:v high -preset slow -crf 17 -pix_fmt yuv420p -r 30 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "${V}_${COMP}.mp4"
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -ss "$SS" -i "code/public/$V/mix.wav" -map 0:v -map 1:a -vf "scale=$([ "$COMP" = Video ] && echo 1080:1920 || echo 540:960):flags=lanczos" -c:v libx264 -profile:v high -preset slow -crf 15 -pix_fmt yuv420p -r 30 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "${V}_${COMP}.mp4"
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,color_space:format=duration -of default=nw=1 "${V}_${COMP}.mp4"
       - uses: actions/upload-artifact@v4
         with: {name: "final-${{ inputs.video }}-${{ inputs.comp }}", path: "*.mp4", retention-days: 14}

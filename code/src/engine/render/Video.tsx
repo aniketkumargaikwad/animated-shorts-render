@@ -130,7 +130,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   const fx = useMemo(() => {
     const b = new BloomEffect({blendFunction: BlendFunction.ADD, intensity: LOOK_BLOOM.intensity, luminanceThreshold: LOOK_BLOOM.threshold, luminanceSmoothing: LOOK_BLOOM.smoothing, mipmapBlur: true, levels: 6, radius: LOOK_BLOOM.radius});   // LOOK
     const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = (STORY_LOOK as any).BLACK ?? LOOK_BLACK;   // story may set its own black point (04: pitch black like RC)
-    const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = LOOK_NOISE;
+    const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = (STORY_LOOK as any).NOISE ?? LOOK_NOISE;
     const tm = X('agx') ? ToneMappingMode.AGX : X('aces') ? ToneMappingMode.ACES_FILMIC : X('reinhard') ? ToneMappingMode.REINHARD2 : ToneMappingMode.NEUTRAL;
     const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain)});
     const cv = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // COLOUR v2 hue-aware vibrance (null = v5)
@@ -187,7 +187,7 @@ export const Video: React.FC = () => {
 /** ThreeCanvas only advances on a frame change; redraw when the set data swaps on the same frame (async assets, e.g. Poly Haven, loaded mid-frame) */
 const Redraw: React.FC<{dep: unknown; f: number}> = ({dep, f}) => { const {advance} = useThree(), lf = React.useRef(f); useEffect(() => { if (lf.current !== f) { lf.current = f; return; } advance(performance.now()); }, [dep, advance]); return null; };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st);
+  const d = useSetData(), st = stage(f), cc = (STORY_LOOK as any).SHARP ? {...camAt(rt), blur: 0} : camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st);
   const tod = todAt(f), SFOG = (STORY_LOOK as any).FOG, FG = (typeof SFOG === 'function' ? SFOG(f) : null) ?? LOOK_FOG[tod];   // LOOK; ENGINE v3.2: story FOG(f) may override (e.g. a misty beat)
   setCharTint((STORY_LOOK as any).CHAR_TINT ? new THREE.Color((STORY_LOOK as any).CHAR_TINT(f)) : new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, (STORY_LOOK as any).SUN ? new THREE.Vector3(...((STORY_LOOK as any).SUN(f) as V3)) : sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2

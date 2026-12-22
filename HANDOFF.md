@@ -166,3 +166,9 @@ My topic: "What if the Moon vanishes". A plain what-if fails the kit's topic tes
 - Poly Haven CC0: 12 textures + 18 props in code/public/polyhaven (approved, 52.5 MB).
 - GitHub: repo aniketkumargaikwad/animated-shorts-render, PUBLIC since 22 Dec 2026 (Aniket's decision; private runs were blocked by account billing). Everything pushed is visible to anyone: never commit keys, originals or private notes.
 - Next: voice verdict, fix GitHub billing, notes on v1, final 1080x1920, cover.
+
+### 07 v2 (22 Dec 2026, Aniket's notes on v1: characters blurry, wants higher definition everywhere, smaller captions in a fixed spot)
+- Quality: finals render at 2160x3840 and reduce to 1080x1920 (workflow input ss=2). HD character art, soft face layers, even 27 mm ink, SHARP (no camera blur), DOF 0.16. Never send a 540p preview as a quality sample.
+- Captions: lime keyword fixed at 70 % from the top (67-73 % band), KEY 150 / SMALL 62 px at 1080.
+- 4K stills locally: SCALE=2 CONC=1 tools/shots.sh <id> <dir> <a> <b> <step> Video. tools/check_black.py scans every frame.
+- v1 archived in archive\07_leaking_pot\v1. Voices for choosing: renders\07_leaking_pot\voice\Voice_A.mp3 and Voice_B.mp3 (built on A until he picks).

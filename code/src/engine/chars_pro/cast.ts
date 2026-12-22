@@ -4,9 +4,9 @@
 type G = CanvasRenderingContext2D;
 export type ProWho = 'bholu' | 'seth' | 'dadi' | 'munna' | 'grahak' | 'didi' | 'lineman';
 export type ProView = 'front' | 'side' | 'back';
-export const PRO_OUT = 0.0215;            // silhouette ink (reference: 4-6 % of head width, about 2x the old line)
+export const PRO_OUT = 0.027;             // silhouette ink (reference: 4-6 % of head width, about 2x the old line)
 export const PRO_LEG = 0.235, PRO_LIMB = '#1d1614';
-const INK = '#221a18', HX = 0.258, HY = 0.252;
+const INK = '#15100e', HX = 0.258, HY = 0.252;
 
 export const PRO_LOOKS: Record<ProWho, any> = {
   bholu:   {skin: '#fff', hair: '#8d8782', hairStyle: 'part', hat: 'cap', hatCol: '#d2662a', outfit: 'vest', main: '#e9dcc0', second: '#e9dcc0', accent: '#b8402a', pants: '#efe6d2', shoe: '#5a3a22'},
@@ -31,7 +31,7 @@ export const PRO_SHAPES: Record<ProWho, any> = {
 const TILE = 0.2, tiles = new Map<string, HTMLCanvasElement>();
 const rng = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
 const tile = (key: string, draw: (g: G, r: () => number) => void) => { const hit = tiles.get(key); if (hit) return hit;
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!; draw(g, rng(7)); tiles.set(key, c); return c; };
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d')!; g.scale(2, 2); draw(g, rng(7)); tiles.set(key, c); return c; };
 const weave = (g: G, r: () => number, a: number, step = 6) => {   // visible threads: over / under, each a little uneven
   for (let y = 0; y < 512; y += step) for (let x = 0; x < 512; x += step) { const o = ((x + y) / step) % 2; g.fillStyle = o ? `rgba(255,250,235,${a * (0.4 + r() * 0.6)})` : `rgba(40,18,14,${a * (0.4 + r() * 0.6)})`; g.fillRect(x, y, step - 1, step - 1); } };
 const cotton = (base: string, a = 0.13) => tile('cot' + base + a, (g, r) => { g.fillStyle = base; g.fillRect(0, 0, 512, 512); weave(g, r, a, 8);
@@ -145,7 +145,7 @@ export const PRO_HAT: Partial<Record<ProWho, (g: G, v: ProView) => void>> = {
     clipTo(g, O, () => { lay(g, cloth, -0.6, -0.6, 0.6, 0.3); for (let i = 0; i < 6; i++) { fold(g, -HX * 1.2, -0.09 - i * 0.047, s - 0.02, -0.16 - i * 0.056, HX * 0.95, -0.27 - i * 0.03, 0.013, 0.52); if (i < 4) fold(g, HX * 1.2, -0.09 - i * 0.05, s + 0.04, -0.15 - i * 0.046, -HX * 0.5, -0.3 - i * 0.025, 0.011, 0.38); }
       seam(g, -HX * 1.1, -0.105, s, -0.15, '#ffd890', 0.007, 0.018); seam(g, s, -0.15, HX * 1.1, -0.1, '#ffd890', 0.007, 0.018); hvol(g, HX * 1.2, -0.42, -0.08); }, PRO_OUT); },
   seth: (g, v) => {    // velvet topi with a zari band and a jewel
-    const O = [[-HX * 0.98, -0.115], [-HX * 0.86, -0.3], [-HX * 0.4, -0.355, 0, -0.35], [HX * 0.45, -0.355, HX * 0.88, -0.29], [HX * 1.0, -0.105], [0, -0.165, -HX * 0.98, -0.115]];
+    const O = [[-HX * 0.98, -0.115], [-HX * 0.86, -0.3], [-HX * 0.4, -0.355, 0, -0.35], [HX * 0.45, -0.355, HX * 0.88, -0.29], [HX * 1.0, -0.095], [0, -0.138, -HX * 0.98, -0.1]];
     clipTo(g, O, () => { lay(g, tile('velvet', (q, r) => { q.fillStyle = '#6a1628'; q.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { q.fillStyle = r() > 0.5 ? 'rgba(255,150,160,.1)' : 'rgba(20,0,6,.16)'; q.fillRect(r() * 512, r() * 512, 2, 5); } }), -0.6, -0.6, 0.6, 0.3);
       g.save(); g.translate(0, 0); shape(g, [[-0.4, -0.18], [0, -0.235, 0.4, -0.17], [0.4, -0.05], [-0.4, -0.05]], '#d9a02e', 0.006); for (let i = -7; i < 8; i++) { const px = i * 0.037, py = -0.165 + px * px * 0.55; stud(g, px, py, 0.0115, i % 2 ? '#fff0b0' : '#b3202a'); } g.restore(); hvol(g, HX, -0.36, -0.08); }, PRO_OUT);
     if (v !== 'back') { stud(g, 0.02, -0.236, 0.026, '#2fa87a'); for (let k = 0; k < 8; k++) stud(g, 0.02 + Math.cos(k * 0.785) * 0.037, -0.236 + Math.sin(k * 0.785) * 0.037, 0.0068, '#ffd766'); } },
@@ -168,7 +168,7 @@ export const PRO_ACC: Partial<Record<ProWho, (g: G) => void>> = {
   bholu: (g) => {      // soft grey walrus moustache with strands, clay smudges, crow's feet
     shape(g, [[0, 0.04], [-0.05, 0.026, -0.092, 0.062], [-0.112, 0.084, -0.108, 0.106], [-0.066, 0.092, 0, 0.082], [0.066, 0.092, 0.108, 0.106], [0.112, 0.084, 0.092, 0.062], [0.05, 0.026, 0, 0.04]], '#b3aca4', 0.0095);
     for (let i = -6; i < 7; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.6)' : 'rgba(50,40,40,.45)'; g.save(); g.translate(i * 0.0145, 0.05 + Math.abs(i) * 0.0032); g.rotate(-i * 0.13); g.fillRect(-0.0014, 0, 0.0028, 0.031); g.restore(); }
-    smear(g, -0.142, 0.035, 0.034, 0.013, -0.5, 'rgba(168,84,44,.4)'); smear(g, 0.15, 0.074, 0.025, 0.011, 0.6, 'rgba(168,84,44,.34)'); for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { g.save(); g.translate(s * 0.128, 0.0); g.rotate(s * k * 0.45); g.fillStyle = 'rgba(60,40,40,.45)'; g.fillRect(s > 0 ? 0 : -0.022, -0.0015, 0.022, 0.003); g.restore(); } },
+    for (const [x, y, r] of [[-0.142, 0.035, 0.036], [0.15, 0.074, 0.028]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(176,92,48,.5)'); q.addColorStop(0.55, 'rgba(176,92,48,.26)'); q.addColorStop(1, 'rgba(176,92,48,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, r, r * 0.6, x < 0 ? -0.5 : 0.6, 0, 7); g.fill(); } for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { g.save(); g.translate(s * 0.128, 0.0); g.rotate(s * k * 0.45); g.fillStyle = 'rgba(60,40,40,.45)'; g.fillRect(s > 0 ? 0 : -0.022, -0.0015, 0.022, 0.003); g.restore(); } },
   seth: (g) => {       // waxed curled moustache, tilak, gold ear studs
     for (const s of [-1, 1]) { shape(g, [[0, 0.05], [s * 0.05, 0.022, s * 0.104, 0.056], [s * 0.15, 0.064, s * 0.142, 0.012], [s * 0.176, 0.082, s * 0.106, 0.088], [s * 0.045, 0.088, 0, 0.069]], '#1c1210', 0.005); g.beginPath(); g.ellipse(s * 0.066, 0.051, 0.025, 0.0055, s * 0.25, 0, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); }
     g.beginPath(); g.ellipse(0, -0.103, 0.009, 0.027, 0, 0, 7); g.fillStyle = '#c4261c'; g.fill(); g.beginPath(); g.arc(0, -0.086, 0.005, 0, 7); g.fillStyle = '#ffd766'; g.fill(); },

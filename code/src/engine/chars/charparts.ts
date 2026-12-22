@@ -117,6 +117,8 @@ function brush(g: G, p0: Pt, c: Pt, p1: Pt, w0: number, wm: number, w1: number, 
 function inkUnder(g: G, path: () => void, k = 1) { g.save(); g.translate(INK_DX * k * 0.5, INK_DY * k * 0.5); rawInk++; g.beginPath(); path(); g.lineWidth = OUT * 0.6; g.strokeStyle = INK; g.stroke(); rawInk--; g.fillStyle = INK; g.fill(); g.restore(); }
 function poly(g: G, pts: Pt[]) { g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); }
 /** head silhouette: superellipse with jaw widening, shear and (side view) a forward chin */
+/** Chaikin corner cutting: round silhouettes at 4K (no visible polygon corners) */
+function smoothPts(p: Pt[], n = 3): Pt[] { for (let k = 0; k < n; k++) p = p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]] as Pt[]; }); return p; }
 function headPts(who: Who, view: View, rx: number, ry: number): Pt[] {
   const S = SHAPES[who], out: Pt[] = [], n = S.sq, N = 72, sk = view === 'back' ? -S.sk : S.sk;
   for (let i = 0; i < N; i++) {
@@ -246,13 +248,15 @@ export type PartTex = {key: string; tex: THREE.Texture; w: number; h: number; ax
 const cache = new Map<string, PartTex>();
 function mk(key: string, w: number, h: number, ax: number, ay: number, ppm: number, draw: (g: G) => void): PartTex {
   const hit = cache.get(key); if (hit) return hit;
+  if (PRO) ppm = Math.min(w > 0.45 ? 2050 : 2600, 2400 / Math.max(w, h));   // ENGINE v4.1: HD art, sharp in a 4K supersampled close-up
   const c = document.createElement('canvas'); c.width = Math.ceil(w * ppm); c.height = Math.ceil(h * ppm);
   const g = c.getContext('2d')!; g.lineJoin = 'round'; g.lineCap = 'round'; installInk(g);
   g.translate(ax * ppm, ay * ppm); g.scale(ppm, ppm); draw(g);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const p = {key, tex: t, w, h, ax, ay}; cache.set(key, p); return p;
 }
-const inkS = (g: G, w = OUT, col = INK) => { g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
+/** ENGINE v4.1 (PRO): silhouettes get one clean, even, heavy line (reference: ~5 % of head width); small details keep the tapered pen */
+const inkS = (g: G, w = OUT, col = INK) => { if (PRO && w >= OUT) { rawInk++; g.lineWidth = 0.027; g.strokeStyle = col === INK ? '#15100e' : col; g.lineJoin = 'round'; g.stroke(); rawInk--; return; } g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
 const fillInk = (g: G, col: string, w = OUT) => { g.fillStyle = col; g.fill(); inkS(g, w); };
 const SHADE = '#cfc3d6';                     // multiply colour of the single cel band (cool lilac, like the set's toon ramp)
 /** single cel band: multiply the crescent that is inside `path` but outside `path` shifted by (dx, dy) */
@@ -364,7 +368,7 @@ export function sackFor(who: Who, view: View): Sack {
 }
 export function bodyTex(who: Who, view: View): PartTex {
   const L = LOOKS[who], {wt, wb} = bodyDims(L, view), top = -SK.TOP, bot = SK.BOT, W = Math.max(wt, wb) * 1.3 + 0.1;
-  const pts = sackPts(top, bot, sackFor(who, view));
+  const pts = PRO ? smoothPts(sackPts(top, bot, sackFor(who, view))) : sackPts(top, bot, sackFor(who, view));
   const pro = PRO_BODY[who as ProWho];
   if (pro) return mk(`body:${who}:${view}`, W + 0.12, SK.TOP + SK.BOT + 0.14, W / 2 + 0.06, SK.TOP + 0.06, 1500, (g) => {   // ENGINE v4: painted cloth, volume, heavy ink
     const P = () => poly(g, pts), hw = Math.max(...pts.map((q) => Math.abs(q[0])));
@@ -555,7 +559,7 @@ export function headTex(who: Who, view: View): PartTex {
     // hair behind the head (bun, bob volume)
     if (L.hairStyle === 'bun') { const bx = view === 'side' ? -rx * 0.75 : 0, by = view === 'side' ? -ry * 0.75 : -ry * 1.02; g.beginPath(); g.arc(bx, by, 0.075 * k, 0, 7); fillInk(g, L.hair);
       g.beginPath(); g.arc(bx, by, 0.045 * k, 0.5, 2.6); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.5)'; g.stroke(); }
-    const hp = headPts(who, view, rx, ry), P = () => poly(g, hp);
+    const hp = PRO ? smoothPts(headPts(who, view, rx, ry)) : headPts(who, view, rx, ry), P = () => poly(g, hp);
     inkUnder(g, P);
     g.beginPath(); P(); g.fillStyle = FACE; g.fill();   // FACES: near-white ball for everybody
     celBand(g, P, 0.03, -0.035, '#ebe7ee');               // FACES: barely-there cel band (RC faces stay white)
